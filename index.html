@@ -1,0 +1,467 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Sheet 新手村：第一堂 (80分鐘)</title>
+    <style>
+        /* CSS 樣式 - 負責網頁嘅「外觀設計」 */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h1, h2, h3 {
+            color: #00675b; /* Google Sheet 嘅主題綠色 */
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+        .lesson-section {
+            background: #ffffff;
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #00897b;
+            transition: all 0.3s ease;
+            opacity: 0.5; /* 預設半透明，完成後先會變實色 */
+            pointer-events: none; /* 預設唔可以點擊 */
+        }
+        .lesson-section.active {
+            opacity: 1;
+            pointer-events: auto;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .lesson-section.completed {
+            border-left-color: #43a047; /* 完成後變深綠色 */
+        }
+        .interactive-area {
+            background-color: #e8f5e9;
+            padding: 20px;
+            margin-top: 15px;
+            border-radius: 5px;
+            border: 1px dashed #a5d6a7;
+        }
+        button {
+            background-color: #00796b;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #004d40;
+        }
+        button:disabled {
+            background-color: #a5a5a5;
+            cursor: not-allowed;
+        }
+        input[type="text"] {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 150px;
+            font-family: monospace; /* 用等寬字體，望落更似 Spreadsheet */
+        }
+        .correct {
+            background-color: #d4edda !important;
+            border-color: #c3e6cb !important;
+        }
+        .incorrect {
+            background-color: #f8d7da !important;
+            border-color: #f5c6cb !important;
+        }
+
+        /* 快捷鍵迷宮嘅樣式 */
+        #maze {
+            display: grid;
+            grid-template-columns: repeat(5, 50px);
+            grid-template-rows: repeat(5, 50px);
+            border: 2px solid #333;
+            width: 250px;
+        }
+        .cell {
+            width: 50px;
+            height: 50px;
+            border: 1px solid #ddd;
+            box-sizing: border-box;
+            text-align: center;
+            line-height: 50px;
+        }
+        .wall { background-color: #5d4037; }
+        .player { background-color: #42a5f5; border-radius: 50%; }
+        .goal { background-color: #66bb6a; font-size: 24px; }
+        .door { background-color: #ef5350; }
+        
+        /* 公式練習表格嘅樣式 */
+        .practice-table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        .practice-table td, .practice-table th {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        .practice-table th {
+            background-color: #e0f2f1;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Google_Sheets_logo_%282014-2020%29.svg/1200px-Google_Sheets_logo_%282014-2020%29.svg.png" alt="Google Sheets Logo" style="height: 40px; vertical-align: middle;">
+            Google Sheet 新手村：第一堂互動歷險
+        </h1>
+        <p>歡迎嚟到 Google Sheet 嘅世界！我哋將會用 80 分鐘，帶你由零開始，掌握呢個強大工具嘅基本功。準備好未？一齊嚟闖關啦！</p>
+        
+        <h3>學習三大核心比喻：</h3>
+        <div class="metaphor-box">
+            <div class="metaphor">
+                <h4>📝 超級智能格仔紙</h4>
+                <p>想像一張無限大嘅格仔紙，每個格仔都有計數、變色、甚至同其他格仔溝通嘅超能力！呢啲格仔就係 **儲存格 (Cell)**。</p>
+            </div>
+            <div class="metaphor">
+                <h4>🧱 Lego 積木</h4>
+                <p>每個儲存格就好似一塊 Lego。單獨一塊平平無奇，但將好多塊砌埋一齊，就可以創造出有意義嘅結構，例如：成績表、財務清單。</p>
+            </div>
+            <div class="metaphor">
+                <h4>✨ 魔法咒語</h4>
+                <p>喺呢度，我哋用 **公式 (Formula)** 同 **函數 (Function)** 嚟自動計數。只要喺儲存格前面加個 <code>=</code> 號，就等於開始念咒！</p>
+            </div>
+        </div>
+
+        <div id="section1" class="lesson-section active">
+            <h2>1. 破冰之旅：認識你的武器庫 (0-10分鐘)</h2>
+            <p>呢度就係你嘅主戰場！點擊下面唔同嘅區域，了解佢哋嘅作用。</p>
+            <div class="interactive-area">
+                <img src="https://i0.wp.com/resource.webduino.io/wp-content/uploads/2023/02/Google_%E8%A9%A6%E7%AE%97%E8%A1%A8%E4%BB%8B%E9%9D%A2%E4%BB%8B%E7%B4%B9.png?resize=617%2C377&ssl=1" alt="Google Sheet 介面" usemap="#sheetmap" style="max-width: 100%;">
+                <map name="sheetmap">
+                    <area shape="rect" coords="0,0,800,28" href="#" alt="選單" onclick="alert('這裡是「選單列」，所有進階功能都收埋喺度！')">
+                    <area shape="rect" coords="0,30,800,70" href="#" alt="工具列" onclick="alert('這裡是「工具列」，好似一個百寶袋，常用嘅格式設定（粗體、顏色、對齊）都可以喺度快速搵到。')">
+                    <area shape="rect" coords="45,75,800,100" href="#" alt="資料編輯列" onclick="alert('呢度係「資料編輯列 (Formula Bar)」，係你念「魔法咒語 (Formula)」嘅地方！所有以 = 開頭嘅咒語都會喺度顯示同編輯。')">
+                    <area shape="rect" coords="100,105,170,300" href="#" alt="欄" onclick="alert('由上至下嘅叫「欄 (Column)」，用英文字母 A, B, C... 命名。')">
+                    <area shape="rect" coords="30,150,800,180" href="#" alt="列" onclick="alert('由左至右嘅叫「列 (Row)」，用數字 1, 2, 3... 命名。')">
+                    <area shape="rect" coords="175,185,250,210" href="#" alt="儲存格" onclick="alert('一個格仔就係一個「儲存格 (Cell)」，佢嘅地址由「欄」同「列」組成，例如 C5。佢就係我哋嘅 Lego 積木！')">
+                </map>
+                <button onclick="completeSection(1)">我已了解！前往下一關</button>
+            </div>
+        </div>
+
+        <div id="section2" class="lesson-section">
+            <h2>2. 熱身：鍵盤上的輕功水上飄 (10-30分鐘)</h2>
+            <p>高手係唔使用滑鼠㗎！試下用鍵盤快捷鍵，幫藍色圓點走出迷宮，去到綠色嘅終點。提示：<code>Ctrl/Cmd + 方向鍵</code> 可以大跳！</p>
+            <div class="interactive-area">
+                <div id="maze"></div>
+                <p><strong>操作說明：</strong></p>
+                <ul>
+                    <li><strong>方向鍵 (↑↓←→):</strong> 移動一格</li>
+                    <li><strong>Ctrl/Cmd + 方向鍵:</strong> 跳到盡頭</li>
+                </ul>
+                <p id="maze-message"></p>
+                <button onclick="resetMaze()">重新挑戰</button>
+                <button id="maze-next-btn" onclick="completeSection(2)" disabled>成功！前往下一關</button>
+            </div>
+        </div>
+
+        <div id="section3" class="lesson-section">
+            <h2>3. 小試牛刀：我的第一句咒語 (30-55分鐘)</h2>
+            <p>魔法嘅時間到了！請喺下面嘅「班級旅行收支表」輸入正確嘅公式，完成計算。記得所有咒語都要用 <code>=</code> 開頭！</p>
+            <div class="interactive-area">
+                <table class="practice-table">
+                    <thead>
+                        <tr><th colspan="2">班級旅行收支表</th></tr>
+                        <tr><th>項目</th><th>金額 ($)</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>旅遊巴</td><td id="cost1">800</td></tr>
+                        <tr><td>午餐</td><td id="cost2">1200</td></tr>
+                        <tr><td>門票</td><td id="cost3">1500</td></tr>
+                        <tr>
+                            <th>總支出 (用 =SUM())</th>
+                            <td><input type="text" id="formula1" placeholder="=SUM(B2:B4)"></td>
+                        </tr>
+                        <tr><td>參加人數</td><td id="count">30</td></tr>
+                        <tr>
+                            <th>每人平均費用 (用 =AVERAGE() 或 / )</th>
+                            <td><input type="text" id="formula2" placeholder="=B5/B6"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <br>
+                <button onclick="checkFormulas()">檢查答案</button>
+                <p id="formula-message"></p>
+                <button id="formula-next-btn" onclick="completeSection(3)" disabled>完美！前往下一關</button>
+            </div>
+        </div>
+
+        <div id="section4" class="lesson-section">
+            <h2>4. 進階挑戰：條件式魔法 IF (55-75分鐘)</h2>
+            <p><code>IF</code> 咒語好似一個分岔路口。<code>=IF(條件, 真就咁, 假就咁)</code>。試下用佢幫同學評級！</p>
+            <div class="interactive-area">
+                 <table class="practice-table">
+                    <thead>
+                        <tr><th>學生</th><th>分數</th><th>評級 (>=60 為 "合格", 否則為 "不合格")</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>陳大文</td><td>85</td><td><input type="text" id="if_formula1" placeholder='=IF(B2>=60, "合格", "不合格")'></td></tr>
+                        <tr><td>張小麗</td><td>52</td><td><input type="text" id="if_formula2" placeholder='=IF(B3>=60, "合格", "不合格")'></td></tr>
+                        <tr><td>李中明</td><td>60</td><td><input type="text" id="if_formula3" placeholder='=IF(B4>=60, "合格", "不合格")'></td></tr>
+                    </tbody>
+                </table>
+                <br>
+                <button onclick="checkIfFormulas()">檢查 IF 咒語</button>
+                <p id="if-message"></p>
+                <button id="if-next-btn" onclick="completeSection(4)" disabled>掌握咗！前往最終章</button>
+            </div>
+        </div>
+
+        <div id="section5" class="lesson-section">
+            <h2>5. 總結與展望 (75-80分鐘)</h2>
+            <h3>恭喜你，新手！你已經成功闖關！</h3>
+            <p>喺短短 80 分鐘，你已經學識：</p>
+            <ul>
+                <li>✅ Google Sheet 嘅基本界面</li>
+                <li>✅ 提升效率嘅鍵盤快捷鍵</li>
+                <li>✅ 強大嘅基本公式 <code>=SUM()</code>, <code>=AVERAGE()</code></li>
+                <li>✅ 聰明嘅條件判斷 <code>=IF()</code></li>
+            </ul>
+            <p><strong>你已經唔再係一個普通嘅格仔紙使用者，而係一位初級魔法師！</strong></p>
+            <p>但係，魔法嘅世界遠比你想像中廣闊。喺未來嘅課堂，我哋將會學習更強大嘅「禁咒」，例如：</p>
+            <ul>
+                <li><strong>XLOOKUP:</strong> 圖書館嘅「智能查書機械人」，瞬間搵到你想要嘅資料。</li>
+                <li><strong>ArrayFormula:</strong> 影分身之術！一個公式處理成個表格。</li>
+                <li><strong>LAMBDA, MAP:</strong> 自創咒語！將複雜嘅公式打包成你專屬嘅新魔法！</li>
+            </ul>
+            <div class="interactive-area" style="text-align: center;">
+                <h3>第一堂課程完成！</h3>
+                <p>你已掌握 Google Sheet 嘅基礎，準備好迎接更強大嘅挑戰！</p>
+                <button onclick="alert('多謝參與！下堂再見！')">完成課程</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript - 負責網頁嘅「互動邏輯」
+
+        // -----------------------------------------------------
+        // 核心功能：控制關卡流程
+        // -----------------------------------------------------
+        function completeSection(sectionNumber) {
+            // 將已完成嘅 section 標記為 completed
+            const currentSection = document.getElementById('section' + sectionNumber);
+            currentSection.classList.add('completed');
+            currentSection.classList.remove('active');
+
+            // 解鎖下一個 section
+            const nextSectionNumber = sectionNumber + 1;
+            const nextSection = document.getElementById('section' + nextSectionNumber);
+            if (nextSection) {
+                nextSection.classList.add('active');
+            }
+        }
+
+        // -----------------------------------------------------
+        // 第二關：快捷鍵迷宮
+        // -----------------------------------------------------
+        const mazeContainer = document.getElementById('maze');
+        const mazeMessage = document.getElementById('maze-message');
+        const mazeNextBtn = document.getElementById('maze-next-btn');
+
+        // 0 = 路, 1 = 牆, 2 = 玩家, 3 = 終點
+        const mazeLayout = [
+            [2, 0, 1, 0, 0],
+            [1, 0, 1, 0, 1],
+            [0, 0, 0, 0, 1],
+            [0, 1, 1, 0, 0],
+            [0, 0, 0, 1, 3]
+        ];
+        let playerPos = { x: 0, y: 0 };
+
+        function drawMaze() {
+            mazeContainer.innerHTML = '';
+            for (let y = 0; y < mazeLayout.length; y++) {
+                for (let x = 0; x < mazeLayout[y].length; x++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('cell');
+                    if (y === playerPos.y && x === playerPos.x) {
+                        cell.classList.add('player');
+                    } else if (mazeLayout[y][x] === 1) {
+                        cell.classList.add('wall');
+                    } else if (mazeLayout[y][x] === 3) {
+                        cell.classList.add('goal');
+                        cell.textContent = '🏁';
+                    }
+                    mazeContainer.appendChild(cell);
+                }
+            }
+        }
+
+        function movePlayer(dx, dy, isCtrl) {
+            let { x, y } = playerPos;
+            
+            if (isCtrl) {
+                // Ctrl 大跳邏輯
+                while (true) {
+                    let nextX = x + dx;
+                    let nextY = y + dy;
+                    if (nextX < 0 || nextX >= 5 || nextY < 0 || nextY >= 5 || mazeLayout[nextY][nextX] === 1) {
+                        break; // 撞牆或者出界就停
+                    }
+                    x = nextX;
+                    y = nextY;
+                }
+            } else {
+                // 普通移動邏輯
+                let newX = x + dx;
+                let newY = y + dy;
+                if (newX >= 0 && newX < 5 && newY >= 0 && newY < 5 && mazeLayout[newY][newX] !== 1) {
+                    x = newX;
+                    y = newY;
+                }
+            }
+            
+            playerPos = { x, y };
+            drawMaze();
+            checkWin();
+        }
+
+        function checkWin() {
+            if (mazeLayout[playerPos.y][playerPos.x] === 3) {
+                mazeMessage.textContent = '恭喜！你成功走出迷宮，掌握咗移動嘅秘訣！';
+                mazeMessage.style.color = 'green';
+                mazeNextBtn.disabled = false;
+                document.removeEventListener('keydown', handleKeyPress); // 成功後停止監聽
+            }
+        }
+
+        function handleKeyPress(e) {
+            e.preventDefault(); // 防止頁面滾動
+            const isCtrl = e.ctrlKey || e.metaKey; // 兼容 Mac 嘅 Cmd
+            switch(e.key) {
+                case 'ArrowUp': movePlayer(0, -1, isCtrl); break;
+                case 'ArrowDown': movePlayer(0, 1, isCtrl); break;
+                case 'ArrowLeft': movePlayer(-1, 0, isCtrl); break;
+                case 'ArrowRight': movePlayer(1, 0, isCtrl); break;
+            }
+        }
+
+        function resetMaze() {
+            playerPos = { x: 0, y: 0 };
+            mazeMessage.textContent = '';
+            mazeNextBtn.disabled = true;
+            drawMaze();
+            // 重新加上事件監聽
+            document.removeEventListener('keydown', handleKeyPress);
+            document.addEventListener('keydown', handleKeyPress);
+        }
+        
+        // 初始化迷宮
+        resetMaze();
+
+
+        // -----------------------------------------------------
+        // 第三關：公式練習
+        // -----------------------------------------------------
+        function checkFormulas() {
+            const formula1Input = document.getElementById('formula1');
+            const formula2Input = document.getElementById('formula2');
+            const message = document.getElementById('formula-message');
+            
+            // 簡化版檢查：只檢查答案是否包含關鍵字
+            const formula1Value = formula1Input.value.toUpperCase().replace(/\s/g, ''); // 轉大寫、去空格
+            const formula2Value = formula2Input.value.toUpperCase().replace(/\s/g, '');
+
+            let isCorrect1 = false;
+            let isCorrect2 = false;
+
+            // 檢查 SUM 公式
+            if (formula1Value === '=SUM(B2:B4)' || formula1Value === '=800+1200+1500') {
+                 formula1Input.classList.remove('incorrect');
+                 formula1Input.classList.add('correct');
+                 isCorrect1 = true;
+            } else {
+                 formula1Input.classList.remove('correct');
+                 formula1Input.classList.add('incorrect');
+            }
+
+            // 檢查平均數公式
+            if (formula2Value === '=B5/B6' || formula2Value === '=3500/30' || formula2Value.includes('AVERAGE')) {
+                formula2Input.classList.remove('incorrect');
+                formula2Input.classList.add('correct');
+                isCorrect2 = true;
+            } else {
+                formula2Input.classList.remove('correct');
+                formula2Input.classList.add('incorrect');
+            }
+            
+            if (isCorrect1 && isCorrect2) {
+                message.textContent = '太棒了！兩條咒語都念對了！總支出係 $3500，每人平均 $116.67。';
+                message.style.color = 'green';
+                document.getElementById('formula-next-btn').disabled = false;
+            } else {
+                message.textContent = '嗯...咒語似乎有啲問題，再檢查一下？提示：SUM 用嚟加總，除號 / 用嚟計平均。';
+                message.style.color = 'red';
+            }
+        }
+
+        // -----------------------------------------------------
+        // 第四關：IF 條件式魔法
+        // -----------------------------------------------------
+        function checkIfFormulas() {
+            const inputs = [
+                { el: document.getElementById('if_formula1'), score: 85, answer: '合格' },
+                { el: document.getElementById('if_formula2'), score: 52, answer: '不合格' },
+                { el: document.getElementById('if_formula3'), score: 60, answer: '合格' }
+            ];
+            const message = document.getElementById('if-message');
+            let allCorrect = true;
+
+            inputs.forEach(item => {
+                // 模擬 IF 函數嘅結果
+                let result = '';
+                const userInput = item.el.value.toLowerCase();
+                // 簡單檢查，只要包含 if, "合格", "不合格" 就當佢嘗試咗
+                if (userInput.includes('if') && userInput.includes('"合格"') && userInput.includes('"不合格"')) {
+                    result = item.score >= 60 ? '合格' : '不合格';
+                }
+
+                if (result === item.answer) {
+                    item.el.classList.remove('incorrect');
+                    item.el.classList.add('correct');
+                    // 喺 input 旁邊顯示正確結果
+                    item.el.value = `公式正確！結果："${item.answer}"`;
+                } else {
+                    item.el.classList.remove('correct');
+                    item.el.classList.add('incorrect');
+                    allCorrect = false;
+                }
+            });
+
+            if (allCorrect) {
+                message.textContent = '完全正確！你已經掌握咗根據條件判斷嘅能力！';
+                message.style.color = 'green';
+                document.getElementById('if-next-btn').disabled = false;
+            } else {
+                message.textContent = '有啲咒語出錯了，檢查一下你嘅條件 (>=60) 同埋引號 "" 是不是英文格式？';
+                message.style.color = 'red';
+            }
+        }
+    </script>
+</body>
+</html>
